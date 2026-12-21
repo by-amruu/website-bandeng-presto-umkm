@@ -1,0 +1,7 @@
+# Protect sensitive business/personal documents (NIB, PIRT, HALAL, KTP, OSS credentials)
+doc/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp

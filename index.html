@@ -54,8 +54,32 @@
     </div>
   </header>
 
-  <main id="konten-utama">
-    <section class="hero">
+  <nav class="dot-nav" aria-label="Penanda bagian halaman">
+    <button type="button" class="dot-nav-item is-active" data-target="beranda" aria-label="Beranda" aria-current="true">
+      <span class="dot-label">Beranda</span>
+      <span class="dot-circle" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-nav-item" data-target="produk" aria-label="Produk">
+      <span class="dot-label">Produk</span>
+      <span class="dot-circle" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-nav-item" data-target="tentang" aria-label="Tentang">
+      <span class="dot-label">Tentang</span>
+      <span class="dot-circle" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-nav-item" data-target="lokasi" aria-label="Lokasi Kios">
+      <span class="dot-label">Lokasi Kios</span>
+      <span class="dot-circle" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="dot-nav-item" data-target="kontak" aria-label="Kontak">
+      <span class="dot-label">Kontak</span>
+      <span class="dot-circle" aria-hidden="true"></span>
+    </button>
+  </nav>
+
+  <div id="page-scroll" class="page-scroll">
+    <main id="konten-utama">
+      <section id="beranda" class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
           <p class="hero-kicker">Oleh-Oleh Khas Kebumen, sejak 1975</p>
@@ -369,6 +393,7 @@
       </div>
     </div>
   </footer>
+  </div>
 
   <script src="script.js"></script>
 </body>

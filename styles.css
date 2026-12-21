@@ -113,9 +113,16 @@ button:focus-visible {
 
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem;
   text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  height: 3rem;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand-name {

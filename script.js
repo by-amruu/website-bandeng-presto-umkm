@@ -42,7 +42,10 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 
     const target = document.getElementById(href.slice(1));
     if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const header = document.querySelector(".site-header");
+      const headerOffset = header ? header.offsetHeight : 68;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset - 8;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
     }
   });
 });

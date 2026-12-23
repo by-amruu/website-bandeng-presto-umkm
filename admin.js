@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth,
+  initializeAuth,
+  inMemoryPersistence,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut
@@ -964,7 +965,7 @@ if (!isFirebaseConfigured()) {
   loginBtn.disabled = true;
 } else {
   const app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
+  auth = initializeAuth(app, { persistence: inMemoryPersistence });
   db = getFirestore(app);
   applyLockoutUI();
 
@@ -980,6 +981,7 @@ if (!isFirebaseConfigured()) {
       dashboardView.classList.add("hidden");
       loginView.classList.remove("hidden");
       adminUserEmail.textContent = "";
+      applyLockoutUI();
     }
   });
 

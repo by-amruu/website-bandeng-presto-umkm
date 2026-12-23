@@ -4,13 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Admin Panel — Bandeng Presto H. Tatang</title>
+  <title>Kelola Website — Bandeng Presto H. Tatang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
   <div id="config-warning" class="banner banner-warning hidden">
     <strong>Firebase belum dikonfigurasi.</strong>
-    Isi <code>firebase-config.js</code> terlebih dahulu dengan konfigurasi project Firebase Anda agar login dan penyimpanan data berfungsi.
+    Isi <code>firebase-config.js</code> terlebih dahulu agar login dan penyimpanan data berfungsi.
   </div>
 
   <!-- Halaman Login -->
@@ -18,8 +24,8 @@
     <div class="auth-card">
       <div class="auth-header">
         <img src="assets/profil-logo-bandeng-presto.png" alt="Logo Bandeng Presto H. Tatang" class="auth-logo" />
-        <h1>Admin Panel</h1>
-        <p>Masuk dengan akun admin Firebase untuk mengubah konten website.</p>
+        <h1>Masuk Admin</h1>
+        <p>Kelola katalog produk, foto, dan informasi kios Bandeng Presto H. Tatang.</p>
       </div>
 
       <form id="login-form" class="form-stack">
@@ -29,10 +35,13 @@
         </div>
         <div class="field">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" />
+          <div class="password-wrap">
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" />
+            <button type="button" id="toggle-password-btn" class="password-toggle" aria-label="Tampilkan password">Lihat</button>
+          </div>
         </div>
         <div id="login-error" class="alert alert-error hidden" role="alert"></div>
-        <button type="submit" id="login-btn" class="btn btn-primary btn-full">Masuk</button>
+        <button type="submit" id="login-btn" class="btn btn-primary btn-full">Masuk ke Dashboard</button>
       </form>
 
       <div class="auth-footer">
@@ -41,250 +50,494 @@
     </div>
   </main>
 
-  <!-- Dashboard Admin (Hanya tampil setelah login) -->
-  <div id="dashboard-view" class="hidden">
-    <header class="admin-header">
-      <div class="admin-header-inner">
-        <div class="admin-brand">
-          <img src="assets/profil-logo-bandeng-presto.png" alt="Logo" class="header-logo" />
-          <div>
-            <strong>Admin Website</strong>
-            <span id="admin-user-email" class="user-email"></span>
-          </div>
-        </div>
-        <div class="admin-header-actions">
-          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Lihat Website</a>
-          <button type="button" id="logout-btn" class="btn btn-danger">Keluar</button>
+  <!-- Dashboard Admin -->
+  <div id="dashboard-view" class="admin-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu Admin">
+      <div class="sidebar-brand">
+        <img src="assets/profil-logo-bandeng-presto.png" alt="Logo H. Tatang" class="sidebar-logo" />
+        <div>
+          <strong>H. Tatang</strong>
+          <span>Panel Pengelola</span>
         </div>
       </div>
-    </header>
 
-    <main class="admin-main">
-      <div id="status-banner" class="alert hidden" role="status"></div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item is-active" data-section="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Ringkasan</span>
+        </button>
+        <button type="button" class="nav-item" data-section="products">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/></svg>
+          <span>Produk</span>
+        </button>
+        <button type="button" class="nav-item" data-section="hero">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Beranda &amp; Fakta</span>
+        </button>
+        <button type="button" class="nav-item" data-section="about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <span>Tentang Usaha</span>
+        </button>
+        <button type="button" class="nav-item" data-section="location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span>Lokasi Kios</span>
+        </button>
+        <button type="button" class="nav-item" data-section="contact">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+          <span>Kontak &amp; Footer</span>
+        </button>
+      </nav>
 
-      <form id="cms-form" class="cms-form">
-        <!-- 1. Hero / Beranda -->
-        <section class="card">
-          <h2>1. Bagian Beranda (Hero)</h2>
-          <div class="grid-2">
-            <div class="field">
-              <label for="hero-kicker">Teks Atas (Kicker)</label>
-              <input type="text" id="hero-kicker" required />
-            </div>
-            <div class="field">
-              <label for="hero-title">Judul Utama</label>
-              <input type="text" id="hero-title" required />
-            </div>
-          </div>
-          <div class="field">
-            <label for="hero-desc">Deskripsi Utama</label>
-            <textarea id="hero-desc" rows="3" required></textarea>
-          </div>
-          <div class="field">
-            <label for="hero-caption">Keterangan Foto Beranda</label>
-            <input type="text" id="hero-caption" required />
-          </div>
-        </section>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="user-chip-label">Login sebagai</span>
+          <strong id="admin-user-email" class="user-email">-</strong>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-full">Keluar</button>
+      </div>
+    </aside>
 
-        <!-- 2. Ringkasan Usaha -->
-        <section class="card">
-          <h2>2. Ringkasan Usaha &amp; Legalitas (4 Kolom)</h2>
-          <div class="grid-2">
-            <div class="subcard">
-              <h3>Item 1</h3>
-              <div class="field"><label>Judul/Angka</label><input type="text" id="fact-0-value" required /></div>
-              <div class="field"><label>Keterangan</label><input type="text" id="fact-0-label" required /></div>
-            </div>
-            <div class="subcard">
-              <h3>Item 2</h3>
-              <div class="field"><label>Judul/Angka</label><input type="text" id="fact-1-value" required /></div>
-              <div class="field"><label>Keterangan</label><input type="text" id="fact-1-label" required /></div>
-            </div>
-            <div class="subcard">
-              <h3>Item 3</h3>
-              <div class="field"><label>Judul/Angka</label><input type="text" id="fact-2-value" required /></div>
-              <div class="field"><label>Keterangan</label><input type="text" id="fact-2-label" required /></div>
-            </div>
-            <div class="subcard">
-              <h3>Item 4</h3>
-              <div class="field"><label>Judul/Angka</label><input type="text" id="fact-3-value" required /></div>
-              <div class="field"><label>Keterangan</label><input type="text" id="fact-3-label" required /></div>
-            </div>
+    <div class="admin-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-toggle" class="icon-btn mobile-only" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <div>
+            <h1 id="section-title" class="topbar-title">Ringkasan</h1>
+            <span id="unsaved-badge" class="unsaved-badge hidden">Ada perubahan belum disimpan</span>
           </div>
-        </section>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="reload-btn" class="btn btn-outline btn-sm">Muat Ulang</button>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Lihat Website</a>
+          <button type="button" id="global-save-btn" class="btn btn-primary btn-sm hidden">Simpan Perubahan</button>
+        </div>
+      </header>
 
-        <!-- 3. Produk -->
-        <section class="card">
-          <h2>3. Bagian Produk</h2>
-          <div class="grid-2">
-            <div class="field">
-              <label for="products-title">Judul Bagian Produk</label>
-              <input type="text" id="products-title" required />
+      <main class="workspace-main">
+        <!-- 1. Ringkasan -->
+        <section class="admin-panel" data-panel="overview">
+          <div class="welcome-card">
+            <div>
+              <h2>Selamat Datang di Panel Admin</h2>
+              <p>Semua perubahan yang Anda simpan di sini akan langsung tampil di halaman utama website Bandeng Presto H. Tatang.</p>
             </div>
-            <div class="field">
-              <label for="products-subtitle">Subjudul Bagian Produk</label>
-              <input type="text" id="products-subtitle" required />
-            </div>
+            <button type="button" class="btn btn-primary" data-goto="products">+ Kelola Produk</button>
           </div>
 
-          <div class="grid-2">
-            <div class="subcard">
-              <h3>Produk 1</h3>
-              <div class="field"><label>Nama Produk</label><input type="text" id="prod-0-name" required /></div>
-              <div class="field"><label>Deskripsi</label><textarea id="prod-0-desc" rows="3" required></textarea></div>
-              <div class="grid-2">
-                <div class="field"><label>Netto</label><input type="text" id="prod-0-netto" required /></div>
-                <div class="field"><label>Kemasan</label><input type="text" id="prod-0-kemasan" required /></div>
-                <div class="field"><label>Masa Simpan</label><input type="text" id="prod-0-masaSimpan" required /></div>
-                <div class="field"><label>Komposisi</label><input type="text" id="prod-0-komposisi" required /></div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Produk</span>
+              <strong id="stat-total-products" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Produk Tersedia</span>
+              <strong id="stat-available-products" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Jumlah Kios</span>
+              <strong id="stat-total-kiosks" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">WhatsApp Aktif</span>
+              <strong id="stat-wa-display" class="stat-value stat-value--sm">-</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Panduan Singkat Penggunaan</h3>
+            <div class="guide-grid">
+              <div class="guide-step">
+                <span class="guide-num">1</span>
+                <div>
+                  <strong>Kelola Produk &amp; Foto</strong>
+                  <p>Buka menu <b>Produk</b> untuk menambah, mengubah, menghapus, atau memotong foto produk secara manual.</p>
+                </div>
               </div>
-              <div class="field"><label>Teks Tombol Pesan</label><input type="text" id="prod-0-buttonText" required /></div>
-              <div class="field"><label>Pesan Otomatis WhatsApp</label><input type="text" id="prod-0-waText" required /></div>
-            </div>
-
-            <div class="subcard">
-              <h3>Produk 2</h3>
-              <div class="field"><label>Nama Produk</label><input type="text" id="prod-1-name" required /></div>
-              <div class="field"><label>Deskripsi</label><textarea id="prod-1-desc" rows="3" required></textarea></div>
-              <div class="grid-2">
-                <div class="field"><label>Netto</label><input type="text" id="prod-1-netto" required /></div>
-                <div class="field"><label>Kemasan</label><input type="text" id="prod-1-kemasan" required /></div>
-                <div class="field"><label>Masa Simpan</label><input type="text" id="prod-1-masaSimpan" required /></div>
-                <div class="field"><label>Komposisi</label><input type="text" id="prod-1-komposisi" required /></div>
+              <div class="guide-step">
+                <span class="guide-num">2</span>
+                <div>
+                  <strong>Ubah Teks &amp; Lokasi Kios</strong>
+                  <p>Gunakan menu <b>Beranda</b>, <b>Tentang Usaha</b>, dan <b>Lokasi Kios</b> untuk memperbarui informasi toko.</p>
+                </div>
               </div>
-              <div class="field"><label>Teks Tombol Pesan</label><input type="text" id="prod-1-buttonText" required /></div>
-              <div class="field"><label>Pesan Otomatis WhatsApp</label><input type="text" id="prod-1-waText" required /></div>
+              <div class="guide-step">
+                <span class="guide-num">3</span>
+                <div>
+                  <strong>Simpan &amp; Cek Website</strong>
+                  <p>Klik <b>Simpan Perubahan</b> di pojok kanan atas, lalu klik <b>Lihat Website</b> untuk memastikan hasilnya.</p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. Tentang Kami -->
-        <section class="card">
-          <h2>4. Bagian Tentang Kami (Warisan Rasa)</h2>
-          <div class="field">
-            <label for="about-title">Judul Bagian</label>
-            <input type="text" id="about-title" required />
+        <!-- 2. Produk (Full CRUD) -->
+        <section class="admin-panel hidden" data-panel="products">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Judul Bagian Produk</h2>
+                <p class="helper-text">Teks ini muncul di atas daftar produk pada halaman utama.</p>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="products-title">Judul Bagian</label>
+                <input type="text" id="products-title" placeholder="Contoh: Produk Pilihan Kami" />
+              </div>
+              <div class="field">
+                <label for="products-subtitle">Keterangan Singkat</label>
+                <input type="text" id="products-subtitle" placeholder="Contoh: Olahan ikan laut unggulan tanpa pengawet." />
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label for="about-desc">Paragraf Utama</label>
-            <textarea id="about-desc" rows="3" required></textarea>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <input type="search" id="product-search" placeholder="Cari nama produk..." aria-label="Cari produk" />
+            </div>
+            <button type="button" id="add-product-btn" class="btn btn-primary">+ Tambah Produk Baru</button>
           </div>
-          <div class="grid-3">
-            <div class="subcard">
-              <h3>Poin 1</h3>
-              <div class="field"><label>Judul Poin</label><input type="text" id="about-val-0-title" required /></div>
-              <div class="field"><label>Penjelasan</label><textarea id="about-val-0-desc" rows="3" required></textarea></div>
+
+          <div id="products-list" class="products-admin-grid"></div>
+        </section>
+
+        <!-- 3. Beranda & Fakta -->
+        <section class="admin-panel hidden" data-panel="hero">
+          <div class="card">
+            <h2>Tampilan Utama (Beranda)</h2>
+            <div class="hero-admin-grid">
+              <div>
+                <div class="field">
+                  <label for="hero-kicker">Label Kecil di Atas Judul</label>
+                  <input type="text" id="hero-kicker" placeholder="Contoh: Oleh-Oleh Khas Kebumen, sejak 1975" />
+                </div>
+                <div class="field">
+                  <label for="hero-title">Judul Utama Website</label>
+                  <input type="text" id="hero-title" />
+                </div>
+                <div class="field">
+                  <label for="hero-desc">Deskripsi Singkat</label>
+                  <textarea id="hero-desc" rows="3"></textarea>
+                </div>
+                <div class="field">
+                  <label for="hero-caption">Keterangan di Bawah Foto</label>
+                  <input type="text" id="hero-caption" />
+                </div>
+              </div>
+
+              <div class="photo-box">
+                <label>Foto Utama Beranda</label>
+                <div class="photo-preview-frame">
+                  <img id="hero-image-preview" src="assets/WhatsApp%20Image%202026-11-19%20at%2015.50.18.jpeg" alt="Preview foto beranda" />
+                </div>
+                <input type="file" id="hero-image-input" accept="image/*" class="hidden" />
+                <div class="photo-actions">
+                  <button type="button" id="hero-upload-btn" class="btn btn-outline btn-sm">Ganti Foto</button>
+                  <button type="button" id="hero-crop-btn" class="btn btn-outline btn-sm">Potong Foto</button>
+                </div>
+                <p class="helper-text">Format JPG, PNG, atau WebP. Anda bisa memotong foto secara manual setelah memilih gambar.</p>
+              </div>
             </div>
-            <div class="subcard">
-              <h3>Poin 2</h3>
-              <div class="field"><label>Judul Poin</label><input type="text" id="about-val-1-title" required /></div>
-              <div class="field"><label>Penjelasan</label><textarea id="about-val-1-desc" rows="3" required></textarea></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Ringkasan Keunggulan &amp; Legalitas</h2>
+                <p class="helper-text">Ditampilkan sebagai strip info singkat di bawah beranda (disarankan 3–4 item).</p>
+              </div>
+              <button type="button" id="add-fact-btn" class="btn btn-outline btn-sm">+ Tambah Item</button>
             </div>
-            <div class="subcard">
-              <h3>Poin 3</h3>
-              <div class="field"><label>Judul Poin</label><input type="text" id="about-val-2-title" required /></div>
-              <div class="field"><label>Penjelasan</label><textarea id="about-val-2-desc" rows="3" required></textarea></div>
-            </div>
+            <div id="facts-list" class="crud-list"></div>
           </div>
         </section>
 
-        <!-- 5. Lokasi Kios & Produksi -->
-        <section class="card">
-          <h2>5. Lokasi Kios &amp; Produksi</h2>
-          <div class="field">
-            <label for="loc-title">Judul Bagian</label>
-            <input type="text" id="loc-title" required />
-          </div>
-          <div class="field">
-            <label for="loc-intro">Teks Pengantar</label>
-            <textarea id="loc-intro" rows="2" required></textarea>
-          </div>
-          <div class="grid-3">
-            <div class="field"><label>Kios 1</label><input type="text" id="loc-kiosk-0" required /></div>
-            <div class="field"><label>Kios 2</label><input type="text" id="loc-kiosk-1" required /></div>
-            <div class="field"><label>Kios 3</label><input type="text" id="loc-kiosk-2" required /></div>
-          </div>
-          <div class="grid-2">
+        <!-- 4. Tentang Usaha -->
+        <section class="admin-panel hidden" data-panel="about">
+          <div class="card">
+            <h2>Cerita Usaha</h2>
             <div class="field">
-              <label for="loc-production">Lokasi Produksi</label>
-              <input type="text" id="loc-production" required />
+              <label for="about-title">Judul Bagian Tentang</label>
+              <input type="text" id="about-title" />
             </div>
             <div class="field">
-              <label for="loc-mapsUrl">Link Google Maps</label>
-              <input type="url" id="loc-mapsUrl" required />
+              <label for="about-desc">Paragraf Cerita Usaha</label>
+              <textarea id="about-desc" rows="4"></textarea>
             </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Poin Keunggulan Produk</h2>
+                <p class="helper-text">Daftar poin yang menjelaskan kualitas dan legalitas produk Anda.</p>
+              </div>
+              <button type="button" id="add-value-btn" class="btn btn-outline btn-sm">+ Tambah Poin</button>
+            </div>
+            <div id="values-list" class="crud-list"></div>
           </div>
         </section>
 
-        <!-- 6. Kontak & Media Sosial -->
-        <section class="card">
-          <h2>6. Pemesanan &amp; Media Sosial</h2>
-          <div class="field">
-            <label for="contact-title">Judul Bagian</label>
-            <input type="text" id="contact-title" required />
+        <!-- 5. Lokasi Kios -->
+        <section class="admin-panel hidden" data-panel="location">
+          <div class="card">
+            <h2>Informasi Lokasi &amp; Produksi</h2>
+            <div class="field">
+              <label for="loc-title">Judul Bagian Lokasi</label>
+              <input type="text" id="loc-title" />
+            </div>
+            <div class="field">
+              <label for="loc-intro">Kalimat Pengantar</label>
+              <textarea id="loc-intro" rows="2"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="loc-production">Alamat Tempat Produksi</label>
+                <input type="text" id="loc-production" />
+              </div>
+              <div class="field">
+                <label for="loc-mapsUrl">Link Google Maps</label>
+                <div class="input-with-btn">
+                  <input type="url" id="loc-mapsUrl" placeholder="https://www.google.com/maps/..." />
+                  <a id="test-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Tes Link</a>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label for="contact-desc">Deskripsi</label>
-            <textarea id="contact-desc" rows="2" required></textarea>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="contact-waNumber">Nomor WhatsApp (format 628...)</label>
-              <input type="text" id="contact-waNumber" required placeholder="6281388915750" />
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Daftar Kios Resmi</h2>
+                <p class="helper-text">Tambah, ubah, atau hapus daftar kios tempat pelanggan bisa membeli langsung.</p>
+              </div>
+              <button type="button" id="add-kiosk-btn" class="btn btn-outline btn-sm">+ Tambah Kios</button>
             </div>
-            <div class="field">
-              <label for="contact-waDisplay">Tampilan Nomor WhatsApp</label>
-              <input type="text" id="contact-waDisplay" required placeholder="0813-8891-5750" />
-            </div>
-            <div class="field">
-              <label for="contact-email">Email</label>
-              <input type="email" id="contact-email" required />
-            </div>
-            <div class="field">
-              <label for="contact-facebookName">Nama Facebook</label>
-              <input type="text" id="contact-facebookName" required />
-            </div>
-            <div class="field">
-              <label for="contact-instagramHandle">Username Instagram</label>
-              <input type="text" id="contact-instagramHandle" required />
-            </div>
-            <div class="field">
-              <label for="contact-instagramUrl">Link Instagram</label>
-              <input type="url" id="contact-instagramUrl" required />
-            </div>
-            <div class="field">
-              <label for="contact-tiktokHandle">Username TikTok</label>
-              <input type="text" id="contact-tiktokHandle" required />
-            </div>
-            <div class="field">
-              <label for="contact-tiktokUrl">Link TikTok</label>
-              <input type="url" id="contact-tiktokUrl" required />
-            </div>
+            <div id="kiosks-list" class="crud-list"></div>
           </div>
         </section>
 
-        <!-- 7. Footer -->
-        <section class="card">
-          <h2>7. Footer</h2>
-          <div class="grid-2">
-            <div class="field">
-              <label for="footer-brand">Nama Brand di Footer</label>
-              <input type="text" id="footer-brand" required />
+        <!-- 6. Kontak & Footer -->
+        <section class="admin-panel hidden" data-panel="contact">
+          <div class="card">
+            <h2>Pemesanan WhatsApp &amp; Media Sosial</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="contact-title">Judul Bagian Kontak</label>
+                <input type="text" id="contact-title" />
+              </div>
+              <div class="field">
+                <label for="contact-email">Email Usaha</label>
+                <input type="email" id="contact-email" />
+              </div>
             </div>
             <div class="field">
-              <label for="footer-meta">Info Legalitas / Alamat Singkat</label>
-              <input type="text" id="footer-meta" required />
+              <label for="contact-desc">Keterangan Pemesanan</label>
+              <textarea id="contact-desc" rows="2"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="contact-waDisplay">Nomor WhatsApp Utama</label>
+                <div class="input-with-btn">
+                  <input type="text" id="contact-waDisplay" placeholder="0813-8891-5750" />
+                  <a id="test-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Tes Chat WA</a>
+                </div>
+                <span class="helper-text">Otomatis diformat menjadi link WhatsApp: <code id="wa-preview-code">628...</code></span>
+              </div>
+              <div class="field">
+                <label for="contact-facebookName">Nama Halaman Facebook</label>
+                <input type="text" id="contact-facebookName" />
+              </div>
+              <div class="field">
+                <label for="contact-instagramHandle">Username Instagram</label>
+                <input type="text" id="contact-instagramHandle" />
+              </div>
+              <div class="field">
+                <label for="contact-instagramUrl">Link Profil Instagram</label>
+                <input type="url" id="contact-instagramUrl" />
+              </div>
+              <div class="field">
+                <label for="contact-tiktokHandle">Username TikTok</label>
+                <input type="text" id="contact-tiktokHandle" />
+              </div>
+              <div class="field">
+                <label for="contact-tiktokUrl">Link Profil TikTok</label>
+                <input type="url" id="contact-tiktokUrl" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Bagian Bawah Website (Footer)</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="footer-brand">Nama Brand</label>
+                <input type="text" id="footer-brand" />
+              </div>
+              <div class="field">
+                <label for="footer-meta">Info Singkat &amp; Legalitas</label>
+                <input type="text" id="footer-meta" />
+              </div>
             </div>
           </div>
         </section>
+      </main>
+    </div>
+  </div>
 
-        <div class="sticky-actions">
-          <button type="button" id="reload-btn" class="btn btn-outline">Muat Ulang dari Server</button>
-          <button type="submit" id="save-btn" class="btn btn-primary">Simpan Semua Perubahan</button>
+  <!-- Modal Tambah / Edit Produk -->
+  <div id="product-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-card modal-card--lg">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Tambah Produk</h2>
+        <button type="button" id="product-modal-close" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="product-modal-form" class="modal-body">
+        <div class="product-modal-grid">
+          <div class="photo-box">
+            <label>Foto Produk</label>
+            <div id="prod-dropzone" class="photo-preview-frame photo-dropzone" tabindex="0">
+              <img id="prod-image-preview" src="assets/foto-2.jpeg" alt="Preview produk" />
+              <div class="dropzone-hint">Klik atau seret foto ke sini</div>
+            </div>
+            <input type="file" id="prod-image-input" accept="image/*" class="hidden" />
+            <div class="photo-actions">
+              <button type="button" id="prod-upload-btn" class="btn btn-outline btn-sm">Pilih Foto</button>
+              <button type="button" id="prod-crop-btn" class="btn btn-outline btn-sm">Potong Foto</button>
+            </div>
+            <p id="prod-image-info" class="helper-text">Disarankan rasio 4:3 agar tampilan di website rapi.</p>
+          </div>
+
+          <div>
+            <div class="field">
+              <label for="prod-name">Nama Produk *</label>
+              <input type="text" id="prod-name" required placeholder="Contoh: Bandeng Presto Duri Lunak" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="prod-price">Harga (Opsional)</label>
+                <input type="text" id="prod-price" placeholder="Contoh: Rp 45.000" />
+              </div>
+              <div class="field">
+                <label for="prod-status">Status Ketersediaan</label>
+                <select id="prod-status">
+                  <option value="tersedia">Tersedia</option>
+                  <option value="preorder">Pre-Order</option>
+                  <option value="habis">Stok Habis</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="prod-desc">Deskripsi Produk *</label>
+              <textarea id="prod-desc" rows="3" required placeholder="Jelaskan keunggulan produk secara singkat..."></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="prod-netto">Berat / Netto</label>
+                <input type="text" id="prod-netto" placeholder="500 gr" />
+              </div>
+              <div class="field">
+                <label for="prod-kemasan">Kemasan</label>
+                <input type="text" id="prod-kemasan" placeholder="Vakum" />
+              </div>
+              <div class="field">
+                <label for="prod-masaSimpan">Masa Simpan</label>
+                <input type="text" id="prod-masaSimpan" placeholder="7 Hari" />
+              </div>
+              <div class="field">
+                <label for="prod-komposisi">Komposisi</label>
+                <input type="text" id="prod-komposisi" placeholder="Ikan Bandeng & Garam" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="prod-buttonText">Teks Tombol Pesan</label>
+                <input type="text" id="prod-buttonText" placeholder="Pesan Bandeng Presto" />
+              </div>
+              <div class="field">
+                <label for="prod-waText">Pesan Otomatis WhatsApp</label>
+                <input type="text" id="prod-waText" placeholder="Halo H. Tatang, saya ingin pesan..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="product-modal-cancel" class="btn btn-outline">Batal</button>
+          <button type="submit" id="product-modal-save" class="btn btn-primary">Simpan Produk</button>
         </div>
       </form>
-    </main>
+    </div>
   </div>
+
+  <!-- Modal Cropper Gambar Manual -->
+  <div id="cropper-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cropper-title">
+    <div class="modal-card modal-card--lg">
+      <div class="modal-header">
+        <h2 id="cropper-title">Potong &amp; Atur Foto</h2>
+        <button type="button" id="cropper-close-btn" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text cropper-instruction">Geser kotak untuk memilih area foto, atau tarik titik sudut untuk mengubah ukuran potongan secara manual.</p>
+
+        <div id="cropper-stage" class="cropper-stage">
+          <canvas id="cropper-canvas"></canvas>
+          <div id="cropper-box" class="cropper-box">
+            <span class="cropper-grid"></span>
+            <button type="button" class="crop-handle nw" data-handle="nw" aria-label="Ubah ukuran kiri atas"></button>
+            <button type="button" class="crop-handle ne" data-handle="ne" aria-label="Ubah ukuran kanan atas"></button>
+            <button type="button" class="crop-handle sw" data-handle="sw" aria-label="Ubah ukuran kiri bawah"></button>
+            <button type="button" class="crop-handle se" data-handle="se" aria-label="Ubah ukuran kanan bawah"></button>
+          </div>
+        </div>
+
+        <div class="cropper-controls">
+          <div class="ratio-group">
+            <span>Rasio:</span>
+            <button type="button" class="btn btn-outline btn-sm is-active" data-crop-ratio="1.3333">4:3 (Standar)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-crop-ratio="1">1:1 (Kotak)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-crop-ratio="free">Bebas</button>
+          </div>
+
+          <div class="zoom-group">
+            <label for="cropper-zoom">Perbesar:</label>
+            <input type="range" id="cropper-zoom" min="100" max="250" value="100" />
+            <span id="cropper-zoom-value">100%</span>
+            <button type="button" id="cropper-rotate-btn" class="btn btn-outline btn-sm">Putar 90°</button>
+            <button type="button" id="cropper-reset-btn" class="btn btn-outline btn-sm">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cropper-cancel-btn" class="btn btn-outline">Batal</button>
+        <button type="button" id="cropper-skip-btn" class="btn btn-outline">Pakai Tanpa Potong</button>
+        <button type="button" id="cropper-apply-btn" class="btn btn-primary">Terapkan Potongan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-header">
+        <h2 id="confirm-title">Konfirmasi Hapus</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">Apakah Anda yakin ingin menghapus item ini?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="confirm-cancel-btn" class="btn btn-outline">Batal</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="admin.js"></script>
 </body>

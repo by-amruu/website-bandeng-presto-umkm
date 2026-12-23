@@ -410,7 +410,7 @@ button:focus-visible {
 /* Products */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 1.75rem;
 }
 
@@ -423,10 +423,41 @@ button:focus-visible {
   flex-direction: column;
 }
 
+.product-image-wrap {
+  position: relative;
+}
+
 .product-image-wrap img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.product-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.product-badge--habis {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+.product-badge--preorder {
+  background-color: #FEF9C3;
+  color: #A16207;
+}
+
+.product-price {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 1.05rem;
 }
 
 .product-body {

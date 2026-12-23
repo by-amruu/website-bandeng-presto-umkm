@@ -5,7 +5,9 @@ export const DEFAULT_SITE_DATA = {
     kicker: "Oleh-Oleh Khas Kebumen, sejak 1975",
     title: "Bandeng Presto Duri Lunak H. Tatang",
     desc: "Olahan ikan laut tradisional Kebumen dengan bumbu meresap hingga ke tulang. Dikemas vakum higienis agar tetap segar sebagai lauk keluarga maupun buah tangan.",
-    caption: "Sajian segar harian di Pasar Tumenggungan, Kebumen"
+    caption: "Sajian segar harian di Pasar Tumenggungan, Kebumen",
+    imageUrl: "assets/WhatsApp%20Image%202026-11-19%20at%2015.50.18.jpeg",
+    imageRef: ""
   },
   facts: [
     { value: "Sejak 1975", label: "Resep Turun-Temurun Kebumen" },
@@ -19,24 +21,34 @@ export const DEFAULT_SITE_DATA = {
   },
   products: [
     {
+      id: "prod-bandeng-presto",
       name: "Bandeng Presto Duri Lunak",
       desc: "Ikan bandeng pilihan yang dipresto hingga durinya lunak, gurih, dan siap goreng atau kukus untuk hidangan keluarga.",
+      price: "",
+      status: "tersedia",
       netto: "500 gr",
       kemasan: "Vakum",
       masaSimpan: "7 Hari",
       komposisi: "Ikan Bandeng & Garam",
       waText: "Halo H. Tatang, saya ingin pesan Bandeng Presto Duri Lunak (500 gr).",
-      buttonText: "Pesan Bandeng Presto"
+      buttonText: "Pesan Bandeng Presto",
+      imageUrl: "assets/foto-2.jpeg",
+      imageRef: ""
     },
     {
+      id: "prod-pindang-tongkol",
       name: "Pindang Tongkol",
       desc: "Potongan ikan tongkol tuna segar yang diolah tradisional, praktis untuk digoreng, dibumbu balado, atau lauk harian.",
+      price: "",
+      status: "tersedia",
       netto: "500 gr",
       kemasan: "Vakum",
       masaSimpan: "7 Hari",
       komposisi: "Ikan Tongkol & Garam",
       waText: "Halo H. Tatang, saya ingin pesan Pindang Tongkol (500 gr).",
-      buttonText: "Pesan Pindang Tongkol"
+      buttonText: "Pesan Pindang Tongkol",
+      imageUrl: "assets/foto-1.jpeg",
+      imageRef: ""
     }
   ],
   about: {

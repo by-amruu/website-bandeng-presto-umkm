@@ -21,6 +21,10 @@ const DOC_COLLECTION = "site_content";
 const DOC_ID = "main";
 const FALLBACK_HERO_IMG = "assets/WhatsApp%20Image%202026-11-19%20at%2015.50.18.jpeg";
 const FALLBACK_PROD_IMG = "assets/foto-2.jpeg";
+const LOGIN_GUARD_KEY = "ht75_login_guard";
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_MS = 60_000;
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
 const SECTION_TITLES = {
   overview: "Ringkasan",
@@ -850,6 +854,103 @@ async function loadDataFromFirestore() {
   await populateAllForms();
 }
 
+// Auth & Security Helpers
+let lockoutTimerId = null;
+let idleTimerId = null;
+
+function getLoginGuard() {
+  try {
+    const raw = localStorage.getItem(LOGIN_GUARD_KEY);
+    return raw ? JSON.parse(raw) : { count: 0, lockedUntil: 0 };
+  } catch {
+    return { count: 0, lockedUntil: 0 };
+  }
+}
+
+function saveLoginGuard(state) {
+  try {
+    localStorage.setItem(LOGIN_GUARD_KEY, JSON.stringify(state));
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
+}
+
+function resetLoginGuard() {
+  if (lockoutTimerId) {
+    clearInterval(lockoutTimerId);
+    lockoutTimerId = null;
+  }
+  saveLoginGuard({ count: 0, lockedUntil: 0 });
+}
+
+function applyLockoutUI() {
+  const guard = getLoginGuard();
+  const remaining = guard.lockedUntil - Date.now();
+  if (remaining <= 0) {
+    if (guard.lockedUntil > 0) resetLoginGuard();
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Masuk ke Dashboard";
+    return false;
+  }
+
+  loginBtn.disabled = true;
+  const updateText = () => {
+    const sec = Math.max(0, Math.ceil((guard.lockedUntil - Date.now()) / 1000));
+    if (sec <= 0) {
+      resetLoginGuard();
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Masuk ke Dashboard";
+      loginError.classList.add("hidden");
+      return;
+    }
+    loginBtn.textContent = `Tunggu ${sec} detik...`;
+    loginError.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${sec} detik.`;
+    loginError.classList.remove("hidden");
+  };
+
+  updateText();
+  if (lockoutTimerId) clearInterval(lockoutTimerId);
+  lockoutTimerId = setInterval(updateText, 1000);
+  return true;
+}
+
+function recordFailedLogin() {
+  const guard = getLoginGuard();
+  const nextCount = (guard.count || 0) + 1;
+  if (nextCount >= MAX_LOGIN_ATTEMPTS) {
+    saveLoginGuard({ count: nextCount, lockedUntil: Date.now() + LOCKOUT_MS });
+    applyLockoutUI();
+  } else {
+    saveLoginGuard({ count: nextCount, lockedUntil: 0 });
+  }
+}
+
+function resetIdleTimer() {
+  if (idleTimerId) clearTimeout(idleTimerId);
+  idleTimerId = setTimeout(async () => {
+    if (auth?.currentUser) {
+      await signOut(auth);
+      loginError.textContent = "Sesi berakhir otomatis karena tidak ada aktivitas selama 30 menit.";
+      loginError.classList.remove("hidden");
+    }
+  }, IDLE_TIMEOUT_MS);
+}
+
+const IDLE_EVENTS = ["click", "keydown", "touchstart", "mousemove"];
+
+function startIdleWatcher() {
+  IDLE_EVENTS.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+  resetIdleTimer();
+}
+
+function stopIdleWatcher() {
+  if (idleTimerId) {
+    clearTimeout(idleTimerId);
+    idleTimerId = null;
+  }
+  IDLE_EVENTS.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+}
+
 // Auth & Boot
 togglePasswordBtn?.addEventListener("click", () => {
   const pwInput = document.getElementById("login-password");
@@ -865,14 +966,17 @@ if (!isFirebaseConfigured()) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  applyLockoutUI();
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
       loginView.classList.add("hidden");
       dashboardView.classList.remove("hidden");
       adminUserEmail.textContent = user.email || "";
+      startIdleWatcher();
       await loadDataFromFirestore();
     } else {
+      stopIdleWatcher();
       dashboardView.classList.add("hidden");
       loginView.classList.remove("hidden");
       adminUserEmail.textContent = "";
@@ -881,6 +985,8 @@ if (!isFirebaseConfigured()) {
 
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (applyLockoutUI()) return;
+
     loginError.classList.add("hidden");
     loginBtn.disabled = true;
     loginBtn.textContent = "Memproses...";
@@ -890,23 +996,26 @@ if (!isFirebaseConfigured()) {
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      resetLoginGuard();
       loginForm.reset();
     } catch (err) {
-      let msg = "Login gagal. Periksa email dan password Anda.";
-      if (err.code === "auth/too-many-requests") {
-        msg = "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
-      } else if (
-        err.code === "auth/invalid-credential" ||
-        err.code === "auth/wrong-password" ||
-        err.code === "auth/user-not-found"
-      ) {
-        msg = "Email atau password salah.";
+      recordFailedLogin();
+      if (!applyLockoutUI()) {
+        let msg = "Login gagal. Periksa email dan password Anda.";
+        if (err.code === "auth/too-many-requests") {
+          msg = "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
+        } else if (
+          err.code === "auth/invalid-credential" ||
+          err.code === "auth/wrong-password" ||
+          err.code === "auth/user-not-found"
+        ) {
+          msg = "Email atau password salah.";
+        }
+        loginError.textContent = msg;
+        loginError.classList.remove("hidden");
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Masuk ke Dashboard";
       }
-      loginError.textContent = msg;
-      loginError.classList.remove("hidden");
-    } finally {
-      loginBtn.disabled = false;
-      loginBtn.textContent = "Masuk ke Dashboard";
     }
   });
 
